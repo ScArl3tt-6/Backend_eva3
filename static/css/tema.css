@@ -7,9 +7,11 @@
    mano: cambiar la paleta consiste en editar solo el bloque
    :root de aquí abajo.
 
-   Estilo: moderno y minimalista, azul rey pastel como color
-   principal, morados y azules pastel como secundarios, acento
-   turquesa y un fondo intermedio agradable para leer largo rato.
+   Estilo (EVA-4): simple y con identidad de gimnasio. Naranja
+   energético (botones y enlaces; se usa una versión algo más
+   oscura para que el texto tenga buen contraste), azul noche
+   (encabezado y texto fuerte) y fondo gris muy claro. Misma
+   paleta que el frontend de la carpeta frontend/.
    ============================================================ */
 
 /* ============================================================
@@ -20,31 +22,31 @@
    ============================================================ */
 :root {
   /* --- Paleta principal: azul rey pastel --- */
-  --color-principal: #4c63d2;
-  --color-principal-fuerte: #3a4eae;
-  --color-principal-suave: #e9edfc;
-  --color-principal-rgb: 76, 99, 210;
+  --color-principal: #c94a00;
+  --color-principal-fuerte: #a63c00;
+  --color-principal-suave: #ffeee3;
+  --color-principal-rgb: 255, 107, 26;
 
   /* --- Paleta secundaria: morados y azules pastel --- */
-  --color-secundario: #8b7bd8;
-  --color-secundario-fuerte: #6f5fc0;
-  --color-secundario-suave: #f1eefc;
-  --color-secundario-rgb: 139, 123, 216;
+  --color-secundario: #16233a;
+  --color-secundario-fuerte: #0d1626;
+  --color-secundario-suave: #e8ebf0;
+  --color-secundario-rgb: 22, 35, 58;
 
   /* --- Acento pastel --- */
-  --color-acento: #58c4c0;
-  --color-acento-fuerte: #3da8a4;
-  --color-acento-suave: #e4f7f6;
+  --color-acento: #ff6b1a;
+  --color-acento-fuerte: #e65a0c;
+  --color-acento-suave: #ffeee3;
 
   /* --- Fondo y superficies --- */
-  --color-fondo: #f1f4fb;
-  --color-fondo-alterno: #e7ecf8;
+  --color-fondo: #f4f6f8;
+  --color-fondo-alterno: #e9edf1;
   --color-superficie: #ffffff;
-  --color-superficie-suave: #fafbff;
+  --color-superficie-suave: #fafbfc;
 
   /* --- Texto --- */
-  --color-texto: #2e3350;
-  --color-texto-suave: #6a7194;
+  --color-texto: #16233a;
+  --color-texto-suave: #44536a;
   --color-texto-tenue: #989db8;
   --color-texto-claro: #ffffff;
 
@@ -56,11 +58,11 @@
   --sombra-elevada: 0 10px 30px rgba(76, 99, 210, 0.14);
 
   /* --- Estados del sistema (pastel, con contraste accesible) --- */
-  --color-exito: #3f9e84;
+  --color-exito: #1fa971;
   --color-exito-suave: #e3f5ef;
   --color-advertencia: #c98a1e;
   --color-advertencia-suave: #fdf2dd;
-  --color-peligro: #d1526a;
+  --color-peligro: #d64545;
   --color-peligro-suave: #fceaee;
   --color-info: #3f83c4;
   --color-info-suave: #e6f1fb;
@@ -98,12 +100,9 @@ body {
 
 body {
   background-color: var(--color-fondo);
-  background-image:
-    radial-gradient(circle at 12% -8%, rgba(var(--color-principal-rgb), 0.1), transparent 42%),
-    radial-gradient(circle at 92% 2%, rgba(var(--color-secundario-rgb), 0.1), transparent 40%);
-  background-attachment: fixed;
   color: var(--color-texto);
   font-family: var(--tipografia);
+  font-size: 18px;
   display: flex;
   flex-direction: column;
   min-height: 100vh;
