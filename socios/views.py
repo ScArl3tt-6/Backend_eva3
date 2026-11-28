@@ -4,7 +4,9 @@
 # solo puede ver su propio perfil (nunca el de otro).
 # ============================================================
 from rest_framework import viewsets
+from rest_framework.decorators import action
 from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
 
 from usuarios.permisos import EsAdministradorORecepcion
 
@@ -19,6 +21,8 @@ class SocioViewSet(viewsets.ModelViewSet):
     queryset = Socio.objects.select_related("usuario").all()
     serializer_class = SocioSerializer
     permission_classes = [IsAuthenticated, EsPropietarioDelSocio]
+    # Buscador simple de la lista: por RUT, usuario o nombre.
+    search_fields = ["rut", "usuario__username", "usuario__first_name", "usuario__last_name"]
 
     def get_queryset(self):
         usuario = self.request.user
@@ -28,6 +32,14 @@ class SocioViewSet(viewsets.ModelViewSet):
         return qs.filter(usuario=usuario)
 
     def get_permissions(self):
-        if self.action in ("create", "update", "partial_update", "destroy"):
+        if self.action in ("create", "update", "partial_update", "destroy", "dar_de_baja"):
             return [IsAuthenticated(), EsAdministradorORecepcion()]
         return super().get_permissions()
+
+    @action(detail=True, methods=["post"], url_path="dar-de-baja")
+    def dar_de_baja(self, request, pk=None):
+        """Desactiva la cuenta del socio. La persona NO se borra: se conserva su historial."""
+        socio = self.get_object()
+        socio.usuario.is_active = False
+        socio.usuario.save(update_fields=["is_active"])
+        return Response(self.get_serializer(socio).data)

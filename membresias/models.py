@@ -19,6 +19,8 @@ from django.utils import timezone
 from socios.models import Socio
 from usuarios.models import Usuario
 
+from .validadores import validar_extension_comprobante, validar_tamano_comprobante
+
 
 class Plan(models.Model):
     """Plan comercial que un socio puede pagar: precio, duración y límite semanal."""
@@ -131,6 +133,15 @@ class Pago(models.Model):
     )
     comprobante = models.CharField(
         "comprobante", max_length=20, unique=True, default=_generar_comprobante, editable=False
+    )
+    # Archivo opcional (PDF/JPG/PNG, máx. 5 MB). Con USAR_S3=True vive en un
+    # bucket privado de S3; si no, en la carpeta media/ del disco.
+    comprobante_archivo = models.FileField(
+        "archivo del comprobante",
+        upload_to="comprobantes/%Y/%m/",
+        blank=True,
+        null=True,
+        validators=[validar_extension_comprobante, validar_tamano_comprobante],
     )
 
     class Meta:

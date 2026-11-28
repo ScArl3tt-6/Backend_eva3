@@ -4,6 +4,8 @@
 #   urlpatterns       → API REST, se monta bajo /api/
 #   urlpatterns_html  → pantallas HTML, se montan en la raíz
 # ============================================================
+from django.conf import settings
+from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path
 
@@ -50,3 +52,8 @@ urlpatterns = [
     path("", include((usuarios_urls.urlpatterns_html, "usuarios"))),
     path("", include("core.urls")),
 ]
+
+# Solo en desarrollo y con archivos en disco: sirve media/ para ver comprobantes
+# en local. En el servidor (USAR_S3=True) los archivos se ven por URL prefirmada.
+if settings.DEBUG and not settings.USAR_S3:
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
