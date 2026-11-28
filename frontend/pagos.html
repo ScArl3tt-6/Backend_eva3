@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pagos · FitLife</title>
+  <link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+  <header id="encabezado"></header>
+  <main>
+    <h1>Pagos</h1>
+    <div id="mensaje" role="alert" hidden></div>
+
+    <!-- Lista de pagos -->
+    <section id="vista-lista">
+      <div class="barra">
+        <button id="boton-registrar" class="boton" type="button">Registrar pago</button>
+      </div>
+      <div id="lista"></div>
+      <div id="paginacion" class="paginacion"></div>
+    </section>
+
+    <!-- Formulario para registrar un pago -->
+    <section id="vista-formulario" class="caja" hidden>
+      <h2>Registrar pago</h2>
+      <form id="formulario" novalidate>
+        <label for="socio">Socio</label>
+        <select id="socio" name="socio"></select>
+        <label for="plan">Plan</label>
+        <select id="plan" name="plan"></select>
+        <label for="monto">Monto (CLP)</label>
+        <input id="monto" name="monto" type="number" min="1" step="1">
+        <p class="ayuda">Se completa solo al elegir el plan. Debe ser igual al precio del plan.</p>
+        <label for="metodo">Método de pago</label>
+        <select id="metodo" name="metodo">
+          <option value="EFECTIVO">Efectivo</option>
+          <option value="DEBITO">Débito</option>
+          <option value="CREDITO">Crédito</option>
+          <option value="TRANSFERENCIA">Transferencia</option>
+        </select>
+        <label for="comprobante_archivo">Comprobante (opcional)</label>
+        <input id="comprobante_archivo" name="comprobante_archivo" type="file" accept=".pdf,.jpg,.jpeg,.png">
+        <p class="ayuda">PDF, JPG o PNG de hasta 5 MB.</p>
+        <div class="botones-form">
+          <button id="boton-guardar" class="boton" type="submit">Guardar</button>
+          <button id="boton-cancelar" class="boton boton-claro" type="button">Cancelar</button>
+        </div>
+      </form>
+    </section>
+  </main>
+  <footer id="pie"></footer>
+
+  <script src="config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/comun.js"></script>
+  <script src="js/pagos.js"></script>
+</body>
+</html>
