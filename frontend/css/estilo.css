@@ -101,7 +101,6 @@ main { flex: 1; width: 100%; max-width: 900px; margin: 0 auto; padding: 1.25rem 
 }
 .tarjeta-grande strong { display: block; font-size: 1.5rem; }
 .caja { background: var(--blanco); border: 2px solid var(--borde); border-radius: 8px; padding: 1rem 1.25rem; margin-bottom: 1rem; }
-.caja ol { margin: .5rem 0 0; padding-left: 1.4rem; }
 
 /* ---------- Filas de lista (socios y pagos) ---------- */
 .fila {
