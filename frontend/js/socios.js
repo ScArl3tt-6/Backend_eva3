@@ -56,7 +56,7 @@ function dibujarSocio(socio) {
   if (socio.activo) {
     const baja = crear("button", "Dar de baja", "boton boton-peligro");
     baja.type = "button";
-    baja.addEventListener("click", () => darDeBaja(socio));
+    baja.addEventListener("click", () => darDeBaja(socio).catch(mostrarErrorInesperado));
     acciones.appendChild(baja);
   }
   fila.append(datos, acciones);
@@ -139,7 +139,7 @@ formulario.addEventListener("submit", async (evento) => {
 
 document.getElementById("boton-agregar").addEventListener("click", () => abrirFormulario(null));
 document.getElementById("boton-cancelar").addEventListener("click", () => { ocultarMensaje(); cerrarFormulario(); });
-document.getElementById("boton-buscar").addEventListener("click", () => cargarLista(1));
-buscador.addEventListener("keydown", (e) => { if (e.key === "Enter") cargarLista(1); });
+document.getElementById("boton-buscar").addEventListener("click", () => cargarLista(1).catch(mostrarErrorInesperado));
+buscador.addEventListener("keydown", (e) => { if (e.key === "Enter") cargarLista(1).catch(mostrarErrorInesperado); });
 
-cargarLista(1);
+cargarLista(1).catch(mostrarErrorInesperado);

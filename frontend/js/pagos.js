@@ -49,7 +49,7 @@ function dibujarPago(pago) {
   if (pago.comprobante_archivo_url) {
     const ver = crear("button", "Ver comprobante", "boton boton-claro");
     ver.type = "button";
-    ver.addEventListener("click", () => verComprobante(pago.id));
+    ver.addEventListener("click", () => verComprobante(pago.id).catch(mostrarErrorInesperado));
     acciones.appendChild(ver);
   } else {
     acciones.appendChild(crear("span", "Sin archivo adjunto", "ayuda"));
@@ -169,7 +169,7 @@ formulario.addEventListener("submit", async (evento) => {
 });
 
 formulario.plan.addEventListener("change", completarMonto);
-document.getElementById("boton-registrar").addEventListener("click", abrirFormulario);
+document.getElementById("boton-registrar").addEventListener("click", () => abrirFormulario().catch(mostrarErrorInesperado));
 document.getElementById("boton-cancelar").addEventListener("click", () => { ocultarMensaje(); cerrarFormulario(); });
 
-cargarLista(1);
+cargarLista(1).catch(mostrarErrorInesperado);
