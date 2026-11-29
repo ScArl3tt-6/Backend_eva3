@@ -13,20 +13,74 @@ function crear(etiqueta, texto, clase) {
   return nodo;
 }
 
+// ============================================================
+// ROLES: QUÉ PANTALLAS VE CADA PERSONA
+// Único lugar donde se define. Con este mapa se arman el menú, las
+// tarjetas del inicio y la protección de cada página.
+// OJO: esto solo evita mostrar cosas que no sirven; quien manda de
+// verdad es el servidor (la API responde 403 si el rol no puede).
+// ============================================================
+const PANTALLAS_POR_ROL = {
+  ADMINISTRADOR: ["inicio.html", "socios.html", "pagos.html", "clases.html"],
+  RECEPCION: ["inicio.html", "socios.html", "pagos.html", "clases.html"],
+  INSTRUCTOR: ["inicio.html", "clases.html"],
+  SOCIO: ["inicio.html", "clases.html"],
+};
+
+const NOMBRES_DE_ROL = {
+  ADMINISTRADOR: "Administrador",
+  RECEPCION: "Recepción",
+  INSTRUCTOR: "Instructor",
+  SOCIO: "Socio",
+};
+
+// Título de cada pantalla (para el menú y las tarjetas).
+const TITULOS_DE_PANTALLA = {
+  "inicio.html": "Inicio",
+  "socios.html": "Socios",
+  "pagos.html": "Pagos",
+  "clases.html": "Clases",
+};
+
+// Frase corta de cada tarjeta del inicio. La de Clases cambia según el rol.
+function descripcionDePantalla(pagina, rol) {
+  if (pagina === "socios.html") return "Ver, agregar y editar a las personas del gimnasio.";
+  if (pagina === "pagos.html") return "Registrar un pago y ver sus comprobantes.";
+  if (pagina === "clases.html") {
+    if (rol === "ADMINISTRADOR") return "Ver el horario y crear, editar o cancelar clases.";
+    if (rol === "SOCIO") return "Ver el horario y reservar tu cupo.";
+    if (rol === "INSTRUCTOR") return "Ver tus clases y sus horarios.";
+    return "Ver el horario de clases.";
+  }
+  return "";
+}
+
+// Páginas que puede usar el rol de esta sesión.
+function pantallasPermitidas() {
+  return PANTALLAS_POR_ROL[rolDelUsuario()] || ["inicio.html"];
+}
+
 // Dibuja el menú y el pie. "activa" es la página actual.
-// Si no hay sesión iniciada, vuelve al inicio de sesión.
+// Si no hay sesión iniciada, vuelve al inicio de sesión; si el rol no
+// puede usar esta página, lo manda a inicio.html.
 function armarPagina(activa) {
   if (!obtenerToken()) {
     window.location.href = "index.html";
-    return;
+    return false;
+  }
+  const permitidas = pantallasPermitidas();
+  if (!permitidas.includes(activa)) {
+    document.querySelector("main").hidden = true; // no se muestra nada mientras redirige
+    window.location.href = "inicio.html";
+    return false;
   }
 
   const encabezado = document.getElementById("encabezado");
   const marca = crear("a", "FitLife", "marca");
   marca.href = "inicio.html";
   const menu = crear("nav", null, "menu");
-  [["inicio.html", "Inicio"], ["socios.html", "Socios"], ["pagos.html", "Pagos"]].forEach(([enlace, texto]) => {
-    const a = crear("a", texto, enlace === activa ? "activo" : "");
+  permitidas.forEach((enlace) => {
+    const a = crear("a", TITULOS_DE_PANTALLA[enlace], enlace === activa ? "activo" : "");
     a.href = enlace;
     menu.appendChild(a);
   });
@@ -36,6 +90,7 @@ function armarPagina(activa) {
   encabezado.append(marca, menu, salir);
 
   document.getElementById("pie").textContent = "FitLife · " + ALUMNO_NOMBRE;
+  return true;
 }
 
 function cerrarSesion() {
@@ -97,13 +152,22 @@ function armarPaginacion(contenedor, datos, paginaActual, alCambiar) {
   contenedor.append(anterior, crear("span", "Página " + paginaActual), siguiente);
 }
 
-// Lee el nombre del usuario desde el token (solo para saludar).
-function nombreDelUsuario() {
+// Lee los datos que el servidor puso dentro del token (nombre y rol).
+function datosDelToken() {
   try {
     const carga = obtenerToken().split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
     const json = decodeURIComponent(escape(atob(carga)));
-    return JSON.parse(json).nombre_completo || "";
+    return JSON.parse(json);
   } catch (e) {
-    return "";
+    return {};
   }
+}
+
+function nombreDelUsuario() {
+  return datosDelToken().nombre_completo || "";
+}
+
+// Rol de la sesión: ADMINISTRADOR, RECEPCION, INSTRUCTOR o SOCIO.
+function rolDelUsuario() {
+  return datosDelToken().rol || "";
 }
