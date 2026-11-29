@@ -21,27 +21,12 @@
         Registrar un pago y ver sus comprobantes.
       </a>
     </div>
-
-    <section class="caja">
-      <h2>¿Cómo se usa?</h2>
-      <ol>
-        <li>Elige «Socios» para agregar o editar personas.</li>
-        <li>Elige «Pagos» para registrar un pago y adjuntar su comprobante.</li>
-        <li>Al terminar, pulsa «Cerrar sesión».</li>
-      </ol>
-    </section>
   </main>
   <footer id="pie"></footer>
 
   <script src="config.js"></script>
   <script src="js/api.js"></script>
   <script src="js/comun.js"></script>
-  <script>
-    armarPagina("inicio.html");
-    const nombre = nombreDelUsuario();
-    if (nombre) {
-      document.getElementById("saludo").textContent = "Hola, " + nombre;
-    }
-  </script>
+  <script src="js/inicio.js"></script>
 </body>
 </html>
