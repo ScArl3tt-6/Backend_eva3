@@ -76,7 +76,7 @@ def clases_lista(request):
     return render(request, "clases/clases_lista.html", {"titulo_pagina": "Clases", "clases": clases})
 
 
-@requiere_rol(Rol.ADMINISTRADOR, Rol.RECEPCION)
+@requiere_rol(Rol.ADMINISTRADOR)
 def clase_crear(request):
     formulario = ClaseForm(request.POST or None)
     if request.method == "POST" and formulario.is_valid():
@@ -89,7 +89,7 @@ def clase_crear(request):
     })
 
 
-@requiere_rol(Rol.ADMINISTRADOR, Rol.RECEPCION)
+@requiere_rol(Rol.ADMINISTRADOR)
 def clase_editar(request, clase_id):
     clase = get_object_or_404(Clase, pk=clase_id)
     formulario = ClaseForm(request.POST or None, instance=clase)
@@ -124,7 +124,7 @@ def clase_detalle(request, clase_id):
     })
 
 
-@requiere_rol(Rol.ADMINISTRADOR, Rol.RECEPCION)
+@requiere_rol(Rol.ADMINISTRADOR)
 def clase_cancelar(request, clase_id):
     clase = get_object_or_404(Clase, pk=clase_id)
     if request.method == "POST":

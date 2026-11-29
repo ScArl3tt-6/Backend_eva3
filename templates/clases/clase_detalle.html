@@ -40,7 +40,7 @@
           {% endif %}
         {% endif %}
 
-        {% if user.es_administrador or user.es_recepcion %}
+        {% if user.es_administrador %}
           <hr class="separador-suave">
           <div class="d-flex flex-wrap gap-2">
             <a href="{% url 'clase-editar' clase.id %}" class="btn btn-light-fl">

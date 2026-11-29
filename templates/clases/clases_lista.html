@@ -4,7 +4,7 @@
 <div class="tarjeta">
   <div class="tarjeta-cabecera">
     <h2><i class="bi bi-calendar2-week" aria-hidden="true"></i> Clases</h2>
-    {% if user.es_administrador or user.es_recepcion %}
+    {% if user.es_administrador %}
       <a href="{% url 'clase-crear' %}" class="btn btn-primary">
         <i class="bi bi-plus-lg" aria-hidden="true"></i> Nueva clase
       </a>
