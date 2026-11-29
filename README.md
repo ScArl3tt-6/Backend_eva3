@@ -18,6 +18,26 @@ clases grupales e ingreso de socios con membresías vencidas.
 4. **Dashboard de aforo en tiempo real**: la pantalla se actualiza sola cada
    5 segundos (sin recargar) consultando la API.
 
+## Arquitectura EVA 4 (servicios de AWS)
+
+```
+navegador ──► EC2 frontend (Nginx, carpeta frontend/)
+    │
+    └──► API Gateway (límite 2 solicitudes/s) ──► EC2 backend (Nginx + Gunicorn + Django)
+                                                       ├──► RDS PostgreSQL (privada, cifrada, TLS)
+                                                       └──► S3 (comprobantes, bucket privado)
+CloudWatch: registros y métricas de las EC2 y del API Gateway.
+```
+
+| Servicio | Función |
+|---|---|
+| EC2 frontend | Entrega la interfaz web estática (`frontend/`) con Nginx. Habla solo con el API Gateway. |
+| API Gateway | Puerta de entrada única de la API (`/api/...`), con límite de solicitudes y CORS. |
+| EC2 backend | Django + DRF con Gunicorn y Nginx. |
+| RDS | Base PostgreSQL 16 privada y cifrada; conexión con TLS (`DB_SSLMODE=require`). |
+| S3 | Comprobantes de pago en bucket privado; URLs prefirmadas de 5 minutos, acceso por rol de IAM (sin claves). |
+| CloudWatch | Monitoreo y registros. |
+
 ## 2. Stack tecnológico
 
 - Python 3.12, Django 5.2 (LTS)
@@ -27,6 +47,8 @@ clases grupales e ingreso de socios con membresías vencidas.
 - python-decouple (variables de entorno)
 - qrcode (códigos QR en SVG, sin depender de Pillow)
 - Gunicorn + Nginx (producción)
+- django-storages + boto3 (archivos en S3), django-cors-headers (solo pruebas locales)
+- Frontend estático en HTML + CSS + JavaScript simple (carpeta `frontend/`, sin Node)
 - Zona horaria `America/Santiago`, idioma `es-cl`
 
 ## 3. Cómo ejecutar en local (Windows / PowerShell)
@@ -68,6 +90,10 @@ bloque aparte, los valores que van en el `.env` del servidor. Resumen:
 | `DETRAS_DE_PROXY_HTTPS` | `True` en el servidor: Nginx hace HTTPS y reenvía por HTTP a Gunicorn. |
 | `CSRF_TRUSTED_ORIGINS` | Origen HTTPS del sitio en producción. |
 | `DB_ENGINE`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT` | Conexión a PostgreSQL. |
+| `DB_SSLMODE` | `prefer` en local; `require` con RDS (conexión cifrada). |
+| `USAR_S3` | `True` en el servidor: los comprobantes van al bucket S3. `False` (por omisión): van al disco. |
+| `AWS_STORAGE_BUCKET_NAME`, `AWS_S3_REGION_NAME` | Bucket y región de S3 (solo con `USAR_S3=True`). No hay claves de acceso. |
+| `CORS_ALLOWED_ORIGINS` | Solo para pruebas locales del frontend (`http://localhost:5500`). Vacía = sin CORS. |
 | `SESSION_COOKIE_AGE` | Duración de la sesión web, en segundos. |
 | `CONGELAMIENTO_DIAS_MIN` / `MAX` | Rango permitido para congelar una membresía. |
 | `CANCELACION_MINUTOS_LIMITE` | Minutos mínimos de anticipación para cancelar una reserva. |
@@ -215,6 +241,19 @@ web ni por la API), y una prueba de concurrencia real con hilos para el
 aforo.
 
 ## 8. Documentación adicional
+
+| Documento | Para qué sirve |
+|---|---|
+| `docs/GUIA_DE_USO.md` | Guion de demostración de 10 pasos para la evaluación y comandos `psql`. |
+| `docs/DESPLIEGUE_EVA4.md` | Pasos para actualizar la EC2 del backend y montar el frontend. |
+| `docs/HALLAZGOS_SAST.md` | Resultado de `check --deploy` y `bandit`, con lo que se corrigió y lo que no. |
+| `deploy/nginx-frontend.conf` | Nginx de la EC2 del frontend (solo archivos estáticos). |
+| `sonar-project.properties` | Configuración para SonarQube. |
+| `frontend/` | Interfaz web estática (`config.js` tiene la única dirección de la API). |
+
+Comando para la demostración de contraseñas: `python manage.py mostrar_hash <usuario>`.
+
+Documentos de la EVA 3:
 
 - `prompts_ia.md`: evidencia estructurada del uso de IA durante el desarrollo.
 - `GUIA_DEFENSA.md`: arquitectura explicada, mapa de la pauta a archivos

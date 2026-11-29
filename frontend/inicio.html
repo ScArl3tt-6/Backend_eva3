@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Inicio · FitLife</title>
+  <link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+  <header id="encabezado"></header>
+  <main>
+    <h1 id="saludo">Bienvenido a FitLife</h1>
+
+    <div class="tarjetas">
+      <a class="tarjeta-grande" href="socios.html">
+        <strong>Socios</strong>
+        Ver, agregar y editar a las personas del gimnasio.
+      </a>
+      <a class="tarjeta-grande" href="pagos.html">
+        <strong>Pagos</strong>
+        Registrar un pago y ver sus comprobantes.
+      </a>
+    </div>
+
+    <section class="caja">
+      <h2>¿Cómo se usa?</h2>
+      <ol>
+        <li>Elige «Socios» para agregar o editar personas.</li>
+        <li>Elige «Pagos» para registrar un pago y adjuntar su comprobante.</li>
+        <li>Al terminar, pulsa «Cerrar sesión».</li>
+      </ol>
+    </section>
+  </main>
+  <footer id="pie"></footer>
+
+  <script src="config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/comun.js"></script>
+  <script>
+    armarPagina("inicio.html");
+    const nombre = nombreDelUsuario();
+    if (nombre) {
+      document.getElementById("saludo").textContent = "Hola, " + nombre;
+    }
+  </script>
+</body>
+</html>

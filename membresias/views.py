@@ -3,6 +3,7 @@
 # ============================================================
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
+from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
@@ -63,6 +64,8 @@ class PagoViewSet(viewsets.ModelViewSet):
     serializer_class = PagoSerializer
     http_method_names = ["get", "post", "head", "options"]
     permission_classes = [IsAuthenticated]
+    # JSON como siempre, y multipart para poder adjuntar el comprobante.
+    parser_classes = [JSONParser, MultiPartParser, FormParser]
 
     def get_queryset(self):
         usuario = self.request.user
@@ -88,4 +91,8 @@ class PagoViewSet(viewsets.ModelViewSet):
             metodo=entrada.validated_data["metodo"],
             registrado_por=request.user,
         )
-        return Response(PagoSerializer(pago).data, status=status.HTTP_201_CREATED)
+        archivo = entrada.validated_data.get("comprobante_archivo")
+        if archivo:
+            pago.comprobante_archivo = archivo
+            pago.save(update_fields=["comprobante_archivo"])
+        return Response(PagoSerializer(pago, context={"request": request}).data, status=status.HTTP_201_CREATED)

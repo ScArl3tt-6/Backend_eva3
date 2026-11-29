@@ -10,6 +10,7 @@ from rest_framework import serializers
 from socios.models import Socio
 
 from .models import HistorialEstadoMembresia, Membresia, MetodoPago, Pago, Plan
+from .validadores import validar_extension_comprobante, validar_tamano_comprobante
 
 
 class PlanSerializer(serializers.ModelSerializer):
@@ -43,14 +44,27 @@ class CongelarInputSerializer(serializers.Serializer):
 
 class PagoSerializer(serializers.ModelSerializer):
     socio_nombre = serializers.CharField(source="socio.usuario.nombre_completo", read_only=True)
+    plan_nombre = serializers.CharField(source="plan.nombre", read_only=True)
+    comprobante_archivo_url = serializers.SerializerMethodField()
 
     class Meta:
         model = Pago
         fields = [
-            "id", "socio", "socio_nombre", "plan", "membresia", "monto", "metodo", "fecha",
-            "registrado_por", "comprobante",
+            "id", "socio", "socio_nombre", "plan", "plan_nombre", "membresia", "monto", "metodo", "fecha",
+            "registrado_por", "comprobante", "comprobante_archivo_url",
         ]
         read_only_fields = ["id", "membresia", "fecha", "registrado_por", "comprobante"]
+
+    def get_comprobante_archivo_url(self, pago) -> str | None:
+        """URL para ver el archivo; en S3 es prefirmada y expira a los 5 minutos."""
+        if not pago.comprobante_archivo:
+            return None
+        url = pago.comprobante_archivo.url
+        solicitud = self.context.get("request")
+        # En local (disco) la URL es relativa: se completa con el dominio.
+        if solicitud is not None and url.startswith("/"):
+            url = solicitud.build_absolute_uri(url)
+        return url
 
 
 class RegistrarPagoInputSerializer(serializers.Serializer):
@@ -60,3 +74,9 @@ class RegistrarPagoInputSerializer(serializers.Serializer):
     plan = serializers.PrimaryKeyRelatedField(queryset=Plan.objects.all())
     monto = serializers.IntegerField(min_value=1)
     metodo = serializers.ChoiceField(choices=MetodoPago.choices)
+    # Archivo opcional: se envía como multipart/form-data.
+    comprobante_archivo = serializers.FileField(
+        required=False,
+        allow_null=True,
+        validators=[validar_extension_comprobante, validar_tamano_comprobante],
+    )

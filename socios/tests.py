@@ -101,3 +101,51 @@ class ControlDeAccesoDeObjetoApiTests(TestCase):
     def test_sin_autenticar_la_api_exige_login(self):
         respuesta = self.cliente.get("/api/socios/")
         self.assertEqual(respuesta.status_code, 401)
+
+
+class AltaYBajaDeSocioPorApiTests(TestCase):
+    """Alta (usuario + socio en un paso), edición, búsqueda y baja desde la API."""
+
+    def setUp(self):
+        self.cliente = APIClient()
+        self.recepcion = Usuario.objects.create_user(
+            username="recep_socios", password="Clave.2026", rol=Rol.RECEPCION, email="recep_socios@fitlife.cl"
+        )
+        self.cliente.force_authenticate(user=self.recepcion)
+        self.datos = {
+            "username": "nuevo_socio", "first_name": "Nora", "last_name": "Vera",
+            "email": "nora@fitlife.cl", "password": "Clave.Segura.2026", "rut": "11.111.111-1",
+        }
+
+    def test_alta_crea_usuario_y_socio(self):
+        respuesta = self.cliente.post("/api/socios/", self.datos, format="json")
+        self.assertEqual(respuesta.status_code, 201)
+        self.assertEqual(respuesta.data["rut"], "11111111-1")
+        self.assertNotIn("password", respuesta.data)
+        self.assertTrue(Usuario.objects.get(username="nuevo_socio").es_socio)
+
+    def test_alta_sin_datos_de_cuenta_devuelve_errores_por_campo(self):
+        respuesta = self.cliente.post("/api/socios/", {"rut": "11111111-1"}, format="json")
+        self.assertEqual(respuesta.status_code, 400)
+        self.assertIn("username", respuesta.data["detalle"])
+
+    def test_editar_cambia_solo_telefono_y_contactos(self):
+        socio_id = self.cliente.post("/api/socios/", self.datos, format="json").data["id"]
+        respuesta = self.cliente.patch(
+            f"/api/socios/{socio_id}/", {"telefono": "+56911112222", "username": "otro_nombre"}, format="json"
+        )
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertEqual(respuesta.data["telefono"], "+56911112222")
+        self.assertEqual(respuesta.data["username"], "nuevo_socio")
+
+    def test_dar_de_baja_desactiva_la_cuenta_sin_borrar_al_socio(self):
+        socio_id = self.cliente.post("/api/socios/", self.datos, format="json").data["id"]
+        respuesta = self.cliente.post(f"/api/socios/{socio_id}/dar-de-baja/")
+        self.assertEqual(respuesta.status_code, 200)
+        self.assertFalse(respuesta.data["activo"])
+        self.assertTrue(Socio.objects.filter(pk=socio_id).exists())
+
+    def test_buscador_encuentra_por_nombre(self):
+        self.cliente.post("/api/socios/", self.datos, format="json")
+        respuesta = self.cliente.get("/api/socios/?search=Nora")
+        self.assertEqual(respuesta.data["count"], 1)

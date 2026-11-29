@@ -114,6 +114,18 @@ APPS_NEGOCIO = [
 
 INSTALLED_APPS = DJANGO_APPS + TERCEROS_APPS + APPS_NEGOCIO
 
+# ============================================================
+# BLOQUE 4-B — CORS SOLO PARA DESARROLLO LOCAL
+# En producción el API Gateway se encarga de CORS. Aquí solo se
+# activa django-cors-headers si existe CORS_ALLOWED_ORIGINS en el
+# .env (lista separada por comas). Si está vacía, Django no agrega
+# ningún encabezado CORS.
+# ============================================================
+CORS_ALLOWED_ORIGINS = config("CORS_ALLOWED_ORIGINS", default="", cast=Csv())
+CORS_ALLOWED_ORIGINS = [o.strip() for o in CORS_ALLOWED_ORIGINS if o.strip()]
+if CORS_ALLOWED_ORIGINS:
+    INSTALLED_APPS = INSTALLED_APPS + ["corsheaders"]
+
 
 # ============================================================
 # BLOQUE 5 — MIDDLEWARE
@@ -127,6 +139,10 @@ MIDDLEWARE = [
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
+
+if CORS_ALLOWED_ORIGINS:
+    # CorsMiddleware debe ir lo más arriba posible (antes de CommonMiddleware).
+    MIDDLEWARE.insert(1, "corsheaders.middleware.CorsMiddleware")
 
 ROOT_URLCONF = "fitlife.urls"
 
@@ -169,6 +185,8 @@ DATABASES = {
         "HOST": config("DB_HOST", default="localhost"),
         "PORT": config("DB_PORT", default="5432"),
         "ATOMIC_REQUESTS": False,
+        # sslmode cifra la conexión con la base (TLS). En RDS se usa "require".
+        "OPTIONS": {"sslmode": config("DB_SSLMODE", default="prefer")},
         "TEST": {"NAME": "test_" + config("DB_NAME", default="fitlife_db")},
     }
 }
@@ -198,6 +216,22 @@ CANCELACION_MINUTOS_LIMITE = config("CANCELACION_MINUTOS_LIMITE", default=60, ca
 # de camino.
 # ============================================================
 AUTH_USER_MODEL = "usuarios.Usuario"
+
+# ------------------------------------------------------------
+# Hash de contraseñas. Django NUNCA guarda la contraseña: guarda su
+# "hash", un resultado que no se puede deshacer.
+#  - PBKDF2 (con SHA-256) es el algoritmo que transforma la clave.
+#  - El "salt" es un texto aleatorio distinto por usuario: dos personas
+#    con la misma clave tienen hashes distintos.
+#  - Las "iteraciones" son las veces que se repite el cálculo (cientos
+#    de miles): hacen lento probar claves una por una a quien robe la base.
+# Si un hash viejo usa otro algoritmo de esta lista, se actualiza solo
+# al iniciar sesión. MD5 NO está aquí: solo existe en las pruebas.
+# ------------------------------------------------------------
+PASSWORD_HASHERS = [
+    "django.contrib.auth.hashers.PBKDF2PasswordHasher",
+    "django.contrib.auth.hashers.PBKDF2SHA1PasswordHasher",
+]
 
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
@@ -245,7 +279,7 @@ REST_FRAMEWORK = {
         "rest_framework.filters.SearchFilter",
         "rest_framework.filters.OrderingFilter",
     ),
-    "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
+    "DEFAULT_PAGINATION_CLASS": "core.paginacion.PaginacionFitLife",
     "PAGE_SIZE": 10,
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
     "EXCEPTION_HANDLER": "core.excepciones.manejador_excepciones_api",
@@ -338,10 +372,29 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 MEDIA_URL = "media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
+# ------------------------------------------------------------
+# Archivos subidos (comprobantes de pago).
+# USAR_S3=False (por defecto): se guardan en el disco, carpeta media/.
+# USAR_S3=True (servidor): se guardan en un bucket S3 privado.
+# No hay claves de acceso en el código: boto3 usa el rol de IAM de la
+# EC2 (LabInstanceProfile) automáticamente.
+# ------------------------------------------------------------
+USAR_S3 = config("USAR_S3", default=False, cast=bool)
+
 STORAGES = {
     "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
     "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
 }
+
+if USAR_S3:
+    STORAGES["default"] = {"BACKEND": "storages.backends.s3.S3Storage"}
+    AWS_STORAGE_BUCKET_NAME = config("AWS_STORAGE_BUCKET_NAME")
+    AWS_S3_REGION_NAME = config("AWS_S3_REGION_NAME", default="us-east-1")
+    AWS_DEFAULT_ACL = None            # sin ACL públicas: el bucket es privado
+    AWS_QUERYSTRING_AUTH = True       # las URLs llevan firma temporal (prefirmadas)
+    AWS_QUERYSTRING_EXPIRE = 300      # la URL expira en 5 minutos
+    AWS_S3_SIGNATURE_VERSION = "s3v4"
+    AWS_S3_FILE_OVERWRITE = False     # nunca pisa un archivo con el mismo nombre
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 

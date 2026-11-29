@@ -271,3 +271,75 @@ class ControlDeAccesoDeObjetoApiTests(TestCase):
             "/api/pagos/", {"socio": self.socio1.id, "plan": plan.id, "monto": plan.precio, "metodo": "EFECTIVO"}
         )
         self.assertEqual(respuesta.status_code, 403)
+
+
+class ComprobanteArchivoApiTests(TestCase):
+    """Subida del comprobante (PDF/JPG/PNG, máx. 5 MB) y URL de lectura."""
+
+    def setUp(self):
+        import shutil
+        import tempfile
+
+        from django.test import override_settings
+
+        # Los archivos de prueba van a una carpeta temporal, no a media/.
+        self.carpeta = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.carpeta, ignore_errors=True)
+        configuracion = override_settings(MEDIA_ROOT=self.carpeta)
+        configuracion.enable()
+        self.addCleanup(configuracion.disable)
+
+        self.cliente = APIClient()
+        self.recepcion = Usuario.objects.create_user(
+            username="recep_archivo", password="Clave.2026", rol=Rol.RECEPCION, email="recep_archivo@fitlife.cl"
+        )
+        self.socio = _crear_socio("socio_archivo")
+        self.plan = _crear_plan(nombre="Plan Archivo")
+        self.cliente.force_authenticate(user=self.recepcion)
+
+    def _datos(self, archivo=None):
+        datos = {"socio": self.socio.id, "plan": self.plan.id, "monto": self.plan.precio, "metodo": "EFECTIVO"}
+        if archivo is not None:
+            datos["comprobante_archivo"] = archivo
+        return datos
+
+    def test_pago_con_pdf_devuelve_la_url_del_archivo(self):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+
+        archivo = SimpleUploadedFile("boleta.pdf", b"%PDF-1.4 prueba", content_type="application/pdf")
+        respuesta = self.cliente.post("/api/pagos/", self._datos(archivo), format="multipart")
+        self.assertEqual(respuesta.status_code, 201)
+        self.assertIn("comprobantes/", respuesta.data["comprobante_archivo_url"])
+
+    def test_pago_sin_archivo_sigue_funcionando_y_la_url_es_nula(self):
+        respuesta = self.cliente.post("/api/pagos/", self._datos(), format="json")
+        self.assertEqual(respuesta.status_code, 201)
+        self.assertIsNone(respuesta.data["comprobante_archivo_url"])
+
+    def test_extension_no_permitida_es_rechazada(self):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+
+        archivo = SimpleUploadedFile("virus.exe", b"MZ", content_type="application/octet-stream")
+        respuesta = self.cliente.post("/api/pagos/", self._datos(archivo), format="multipart")
+        self.assertEqual(respuesta.status_code, 400)
+        self.assertEqual(Pago.objects.count(), 0)
+
+    def test_archivo_de_mas_de_5_mb_es_rechazado(self):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+
+        archivo = SimpleUploadedFile("grande.pdf", b"0" * (5 * 1024 * 1024 + 1), content_type="application/pdf")
+        respuesta = self.cliente.post("/api/pagos/", self._datos(archivo), format="multipart")
+        self.assertEqual(respuesta.status_code, 400)
+        self.assertEqual(Pago.objects.count(), 0)
+
+    def test_un_socio_no_obtiene_la_url_del_comprobante_de_otro(self):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+
+        archivo = SimpleUploadedFile("boleta.png", b"PNG de prueba", content_type="image/png")
+        pago_id = self.cliente.post("/api/pagos/", self._datos(archivo), format="multipart").data["id"]
+
+        otro = _crear_socio("socio_curioso")
+        cliente_otro = APIClient()
+        cliente_otro.force_authenticate(user=otro.usuario)
+        respuesta = cliente_otro.get(f"/api/pagos/{pago_id}/")
+        self.assertIn(respuesta.status_code, (403, 404))

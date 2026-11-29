@@ -46,6 +46,19 @@ python-decouple==3.8
 qrcode==8.2
 colorama==0.4.6
 
+# --- Archivos en S3 (EVA-4): el servidor usa el rol de IAM de la EC2, sin claves ---
+django-storages==1.14.6
+boto3==1.40.0
+botocore==1.40.76
+s3transfer==0.13.1
+jmespath==1.1.0
+python-dateutil==2.9.0.post0
+six==1.17.0
+urllib3==2.8.0
+
+# --- CORS solo para probar el frontend en local (EVA-4) ---
+django-cors-headers==4.9.0
+
 # --- Servidor de aplicación WSGI para producción (systemd/Nginx) ---
 gunicorn==26.2.0
 

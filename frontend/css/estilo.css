@@ -1,0 +1,153 @@
+/* ============================================================
+   estilo.css — ESTILO SIMPLE DE FITLIFE
+   Sin animaciones ni adornos. Letra grande, botones grandes y
+   buen contraste. Todos los colores están aquí arriba (:root).
+   ============================================================ */
+:root {
+  --primario: #FF6B1A;      /* naranja: botones y enlaces */
+  --primario-oscuro: #C94A00; /* naranja más oscuro: texto de enlaces (contraste) */
+  --noche: #16233A;         /* azul noche: encabezado y texto fuerte */
+  --fondo: #F4F6F8;
+  --exito: #1FA971;
+  --exito-texto: #0E6B47;
+  --peligro: #D64545;
+  --borde: #CBD2DA;
+  --blanco: #FFFFFF;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--fondo);
+  color: var(--noche);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 18px;
+  line-height: 1.5;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+a { color: var(--primario-oscuro); }
+h1 { font-size: 1.6rem; margin: 0 0 1rem; }
+h2 { font-size: 1.25rem; margin: 0 0 .75rem; }
+
+/* ---------- Encabezado y menú ---------- */
+#encabezado {
+  background: var(--noche);
+  color: var(--blanco);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .75rem 1.25rem;
+  padding: .75rem 1rem;
+}
+.marca { color: var(--primario); font-weight: 700; font-size: 1.4rem; text-decoration: none; }
+.menu { display: flex; flex-wrap: wrap; gap: .5rem; flex: 1; }
+.menu a {
+  color: var(--blanco);
+  text-decoration: none;
+  padding: .55rem 1rem;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  border-radius: 8px;
+}
+.menu a.activo { background: var(--primario); color: var(--noche); font-weight: 700; }
+
+/* ---------- Contenido y pie ---------- */
+main { flex: 1; width: 100%; max-width: 900px; margin: 0 auto; padding: 1.25rem 1rem 2rem; }
+#pie { background: var(--noche); color: var(--blanco); text-align: center; padding: 1rem; font-size: .95rem; }
+
+/* ---------- Botones ---------- */
+.boton {
+  font: inherit;
+  font-weight: 600;
+  min-height: 44px;
+  padding: .55rem 1.25rem;
+  border: 2px solid var(--primario);
+  border-radius: 8px;
+  background: var(--primario);
+  color: var(--noche);
+  cursor: pointer;
+}
+.boton:hover { filter: brightness(.95); }
+.boton:disabled { opacity: .5; cursor: not-allowed; }
+.boton-claro { background: var(--blanco); color: var(--noche); border-color: var(--borde); }
+#encabezado .boton-claro { border-color: var(--blanco); }
+.boton-peligro { background: var(--blanco); color: var(--peligro); border-color: var(--peligro); }
+.boton-exito { background: var(--exito); border-color: var(--exito); color: var(--noche); }
+:focus-visible { outline: 3px solid var(--noche); outline-offset: 2px; }
+
+/* ---------- Mensajes ---------- */
+.mensaje { padding: .9rem 1rem; border-radius: 8px; margin-bottom: 1rem; font-weight: 600; border: 2px solid; }
+.mensaje-exito { background: #E3F6EE; border-color: var(--exito); color: var(--exito-texto); }
+.mensaje-error { background: #FBEAEA; border-color: var(--peligro); color: #8E1F1F; }
+.vacio { background: var(--blanco); border: 2px dashed var(--borde); border-radius: 8px; padding: 1.5rem; text-align: center; }
+.ayuda { color: #44536A; margin: .25rem 0 0; font-size: .95rem; }
+
+/* ---------- Tarjetas ---------- */
+.tarjetas { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+.tarjeta-grande {
+  display: block;
+  background: var(--blanco);
+  border: 2px solid var(--borde);
+  border-left: 8px solid var(--primario);
+  border-radius: 8px;
+  padding: 1.5rem;
+  text-decoration: none;
+  color: var(--noche);
+}
+.tarjeta-grande strong { display: block; font-size: 1.5rem; }
+.caja { background: var(--blanco); border: 2px solid var(--borde); border-radius: 8px; padding: 1rem 1.25rem; margin-bottom: 1rem; }
+.caja ol { margin: .5rem 0 0; padding-left: 1.4rem; }
+
+/* ---------- Filas de lista (socios y pagos) ---------- */
+.fila {
+  background: var(--blanco);
+  border: 2px solid var(--borde);
+  border-radius: 8px;
+  padding: .9rem 1rem;
+  margin-bottom: .75rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem 1rem;
+  align-items: center;
+  justify-content: space-between;
+}
+.fila .datos { flex: 1 1 260px; }
+.fila .datos strong { font-size: 1.1rem; }
+.fila .datos div { color: #44536A; font-size: .95rem; }
+.fila .acciones { display: flex; flex-wrap: wrap; gap: .5rem; }
+.etiqueta { display: inline-block; padding: 0 .6rem; border-radius: 99px; font-size: .85rem; font-weight: 700; background: #E3F6EE; color: var(--exito-texto); }
+.etiqueta-baja { background: #FBEAEA; color: #8E1F1F; }
+
+/* ---------- Barra superior de listas y buscador ---------- */
+.barra { display: flex; flex-wrap: wrap; gap: .75rem; margin-bottom: 1rem; }
+.barra input[type=search] { flex: 1 1 200px; }
+.paginacion { display: flex; gap: .75rem; align-items: center; justify-content: center; margin: 1rem 0; }
+
+/* ---------- Formularios ---------- */
+label { display: block; font-weight: 600; margin-top: .9rem; }
+input, select {
+  width: 100%;
+  font: inherit;
+  min-height: 44px;
+  padding: .45rem .7rem;
+  border: 2px solid var(--borde);
+  border-radius: 8px;
+  background: var(--blanco);
+  color: var(--noche);
+}
+input.con-error, select.con-error { border-color: var(--peligro); }
+.error-campo { color: #8E1F1F; font-weight: 600; font-size: .95rem; margin-top: .2rem; }
+.botones-form { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.25rem; }
+.login { max-width: 420px; margin: 2rem auto; }
+.login h1 { text-align: center; color: var(--noche); }
+.login .marca { display: block; text-align: center; font-size: 2rem; margin-bottom: .5rem; }
+
+@media (max-width: 480px) {
+  body { font-size: 17px; }
+  .fila .acciones .boton, .botones-form .boton { flex: 1 1 100%; }
+}
