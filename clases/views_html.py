@@ -8,6 +8,7 @@ from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
+from django.utils.http import url_has_allowed_host_and_scheme
 
 from core.excepciones import ErrorDeNegocio
 from core.utilidades import requiere_rol
@@ -171,7 +172,14 @@ def cancelar_reserva_vista(request, reserva_id):
             messages.success(request, "Reserva cancelada.")
         except ErrorDeNegocio as error:
             messages.error(request, error.mensaje)
-    return redirect(request.POST.get("volver") or "mis-reservas")
+    # "volver" viene del formulario, así que NO es de fiar (redirección abierta, CWE-601):
+    # solo se usa si apunta a este mismo sitio; si no, se vuelve a "Mis reservas".
+    destino = request.POST.get("volver", "")
+    if destino and url_has_allowed_host_and_scheme(
+        destino, allowed_hosts={request.get_host()}, require_https=request.is_secure()
+    ):
+        return redirect(destino)
+    return redirect("mis-reservas")
 
 
 # ============================================================

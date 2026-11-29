@@ -286,3 +286,30 @@ class ControlDeAccesoDeObjetoApiTests(TestCase):
         self.cliente.force_authenticate(user=self.socio1.usuario)
         respuesta = self.cliente.post(f"/api/reservas/{reserva.id}/cancelar/")
         self.assertEqual(respuesta.status_code, 200)
+
+
+class CancelarReservaWebRedireccionTests(TestCase):
+    """El campo "volver" del formulario no puede mandar al usuario a otro sitio (redirección abierta)."""
+
+    def setUp(self):
+        self.clase = _crear_clase(cupo_maximo=5, inicio=timezone.now() + timedelta(days=2))
+        self.socio = _crear_socio("socio_redir")
+        self.reserva = reservar_clase(self.socio, self.clase)
+        self.client.force_login(self.socio.usuario)
+        self.url = f"/reservas/{self.reserva.id}/cancelar/"
+
+    def test_direccion_externa_maliciosa_se_ignora(self):
+        for maliciosa in ("https://sitio-malo.example/robar", "//sitio-malo.example", "javascript:alert(1)"):
+            with self.subTest(maliciosa=maliciosa):
+                respuesta = self.client.post(self.url, {"volver": maliciosa})
+                self.assertEqual(respuesta.status_code, 302)
+                self.assertEqual(respuesta["Location"], "/mis-reservas/")
+
+    def test_direccion_interna_valida_se_respeta(self):
+        respuesta = self.client.post(self.url, {"volver": f"/clases/{self.clase.id}/"})
+        self.assertEqual(respuesta.status_code, 302)
+        self.assertEqual(respuesta["Location"], f"/clases/{self.clase.id}/")
+
+    def test_sin_volver_va_a_mis_reservas(self):
+        respuesta = self.client.post(self.url)
+        self.assertEqual(respuesta["Location"], "/mis-reservas/")

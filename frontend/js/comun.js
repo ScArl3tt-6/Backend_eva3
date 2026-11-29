@@ -58,6 +58,13 @@ function ocultarMensaje() {
   caja.hidden = true;
 }
 
+// Para las llamadas asíncronas que no se esperan con await (por ejemplo un clic):
+// si fallan, el error se muestra en pantalla en vez de perderse en silencio.
+//   Uso: alguna_funcion_async().catch(mostrarErrorInesperado);
+function mostrarErrorInesperado(error) {
+  mostrarMensaje((error && error.message) || "Ocurrió un error inesperado. Inténtalo de nuevo.", "error");
+}
+
 // Limpia los errores marcados en un formulario.
 function limpiarErrores(formulario) {
   formulario.querySelectorAll(".error-campo").forEach((n) => n.remove());
@@ -82,11 +89,11 @@ function armarPaginacion(contenedor, datos, paginaActual, alCambiar) {
   const anterior = crear("button", "Anterior", "boton boton-claro");
   anterior.type = "button";
   anterior.disabled = !datos.previous;
-  anterior.addEventListener("click", () => alCambiar(paginaActual - 1));
+  anterior.addEventListener("click", () => Promise.resolve(alCambiar(paginaActual - 1)).catch(mostrarErrorInesperado));
   const siguiente = crear("button", "Siguiente", "boton boton-claro");
   siguiente.type = "button";
   siguiente.disabled = !datos.next;
-  siguiente.addEventListener("click", () => alCambiar(paginaActual + 1));
+  siguiente.addEventListener("click", () => Promise.resolve(alCambiar(paginaActual + 1)).catch(mostrarErrorInesperado));
   contenedor.append(anterior, crear("span", "Página " + paginaActual), siguiente);
 }
 
