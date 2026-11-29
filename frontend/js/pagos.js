@@ -4,7 +4,8 @@
 // un bucket S3 privado. "Ver comprobante" pide a la API una URL
 // prefirmada que dura solo 5 minutos.
 // ============================================================
-armarPagina("pagos.html");
+// Si el rol no puede usar esta pantalla, armarPagina lo manda a inicio.html.
+const pantallaPermitida = armarPagina("pagos.html");
 
 const vistaLista = document.getElementById("vista-lista");
 const vistaFormulario = document.getElementById("vista-formulario");
@@ -172,4 +173,6 @@ formulario.plan.addEventListener("change", completarMonto);
 document.getElementById("boton-registrar").addEventListener("click", () => abrirFormulario().catch(mostrarErrorInesperado));
 document.getElementById("boton-cancelar").addEventListener("click", () => { ocultarMensaje(); cerrarFormulario(); });
 
-cargarLista(1).catch(mostrarErrorInesperado);
+if (pantallaPermitida) {
+  cargarLista(1).catch(mostrarErrorInesperado);
+}

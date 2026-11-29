@@ -6,11 +6,12 @@ from django.urls import path
 from rest_framework.routers import SimpleRouter
 
 from . import views_html
-from .views import ClaseViewSet, ReservaViewSet, TipoClaseViewSet
+from .views import ClaseViewSet, InstructorViewSet, ReservaViewSet, TipoClaseViewSet
 
 router = SimpleRouter()
 router.register("tipos-clase", TipoClaseViewSet, basename="tipo-clase")
 router.register("clases", ClaseViewSet, basename="clase")
+router.register("instructores", InstructorViewSet, basename="instructor")
 router.register("reservas", ReservaViewSet, basename="reserva")
 
 urlpatterns = router.urls

@@ -122,6 +122,19 @@ Ver `README.md`, sección 5, para la guía completa de despliegue
 (Nginx + Gunicorn + PostgreSQL en EC2), la IP pública, la URL y las
 credenciales de demostración.
 
+## 2-B. Roles en el frontend de la EVA 4: qué ve y qué puede hacer cada rol
+
+Cada rol ve en el menú y en el inicio **solo** sus pantallas. Si escribe a mano la dirección de otra pantalla, vuelve al inicio. Lo que se ve siempre funciona: el servidor (la API) es quien manda y responde «No tienes permiso» (403) si alguien lo intenta por otro camino.
+
+| Rol | Pantallas | Qué puede hacer |
+|---|---|---|
+| Administrador | Socios, Pagos, Clases | Todo: crear y editar socios, registrar pagos, **crear, editar y cancelar clases**. |
+| Recepción | Socios, Pagos, Clases | Socios y pagos. En Clases **solo ve** el horario (sin botones de crear, editar ni cancelar). |
+| Instructor | Clases | Ve sus propias clases y horarios. No ve Socios ni Pagos. |
+| Socio | Clases | Ve el horario, **reserva** un cupo y cancela **sus** reservas. No ve la lista de socios. |
+
+Reglas del servidor que respaldan la tabla: `ClaseViewSet` (crear/editar/cancelar solo administrador), `PagoViewSet` y `SocioViewSet` (administración y recepción), `ReservaViewSet` (el socio solo ve y cancela las suyas).
+
 ## 3. Guion de demostración en vivo
 
 1. **Portada pública** (`/`): mostrar que no exige login.

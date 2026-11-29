@@ -4,7 +4,8 @@
 // ("Se guardó correctamente") y vuelve a pedir la lista a la API,
 // así lo que se ve en pantalla es lo que quedó en la base de datos.
 // ============================================================
-armarPagina("socios.html");
+// Si el rol no puede usar esta pantalla, armarPagina lo manda a inicio.html.
+const pantallaPermitida = armarPagina("socios.html");
 
 const vistaLista = document.getElementById("vista-lista");
 const vistaFormulario = document.getElementById("vista-formulario");
@@ -142,4 +143,6 @@ document.getElementById("boton-cancelar").addEventListener("click", () => { ocul
 document.getElementById("boton-buscar").addEventListener("click", () => cargarLista(1).catch(mostrarErrorInesperado));
 buscador.addEventListener("keydown", (e) => { if (e.key === "Enter") cargarLista(1).catch(mostrarErrorInesperado); });
 
-cargarLista(1).catch(mostrarErrorInesperado);
+if (pantallaPermitida) {
+  cargarLista(1).catch(mostrarErrorInesperado);
+}

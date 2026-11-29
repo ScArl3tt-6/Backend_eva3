@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Clases · FitLife</title>
+  <link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+  <header id="encabezado"></header>
+  <main>
+    <h1>Clases</h1>
+    <div id="mensaje" role="alert" hidden></div>
+
+    <!-- Horario de clases (lo ven todos los roles) -->
+    <section id="vista-lista">
+      <!-- Solo el administrador ve este botón (lo muestra js/clases.js) -->
+      <div id="barra-admin" class="barra" hidden>
+        <button id="boton-crear" class="boton" type="button">Crear clase</button>
+      </div>
+      <div id="lista"></div>
+      <div id="paginacion" class="paginacion"></div>
+
+      <!-- Solo los socios ven sus reservas (lo muestra js/clases.js) -->
+      <section id="seccion-reservas" hidden>
+        <h2>Mis reservas</h2>
+        <div id="lista-reservas"></div>
+      </section>
+    </section>
+
+    <!-- Formulario de clase: solo el administrador puede abrirlo -->
+    <section id="vista-formulario" class="caja" hidden>
+      <h2 id="titulo-formulario">Crear clase</h2>
+      <form id="formulario" novalidate>
+        <label for="tipo">Tipo de clase</label>
+        <select id="tipo" name="tipo"></select>
+        <label for="instructor">Instructor</label>
+        <select id="instructor" name="instructor"></select>
+        <label for="sala">Sala</label>
+        <input id="sala" name="sala" type="text" maxlength="50">
+        <label for="inicio">Inicio</label>
+        <input id="inicio" name="inicio" type="datetime-local">
+        <label for="fin">Término</label>
+        <input id="fin" name="fin" type="datetime-local">
+        <label for="cupo_maximo">Cupo máximo</label>
+        <input id="cupo_maximo" name="cupo_maximo" type="number" min="1" step="1">
+        <div class="botones-form">
+          <button id="boton-guardar" class="boton" type="submit">Guardar</button>
+          <button id="boton-cancelar" class="boton boton-claro" type="button">Cancelar</button>
+        </div>
+      </form>
+    </section>
+  </main>
+  <footer id="pie"></footer>
+
+  <script src="config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/comun.js"></script>
+  <script src="js/clases.js"></script>
+</body>
+</html>

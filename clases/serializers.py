@@ -3,6 +3,8 @@
 # ============================================================
 from rest_framework import serializers
 
+from usuarios.models import Usuario
+
 from .models import Clase, Reserva, TipoClase
 
 
@@ -10,6 +12,14 @@ class TipoClaseSerializer(serializers.ModelSerializer):
     class Meta:
         model = TipoClase
         fields = ["id", "nombre", "descripcion"]
+
+
+class InstructorSerializer(serializers.ModelSerializer):
+    nombre_completo = serializers.CharField(read_only=True)
+
+    class Meta:
+        model = Usuario
+        fields = ["id", "username", "nombre_completo"]
 
 
 class ClaseSerializer(serializers.ModelSerializer):
